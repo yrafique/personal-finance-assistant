@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "B905"]  # B008: FastAPI declares dependencies in argument defaults
+
+[tool.ruff.lint.per-file-ignores]
+"engine/sample.py" = ["B023"]  # the helpers are used inside the loop that defines them

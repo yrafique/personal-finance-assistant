@@ -1,0 +1,89 @@
+/* Loans: gradient totals hero, payoff rings, the add form. */
+
+/* ------------------------------------------------------------------ hero */
+
+.hero.plans-hero {
+  border-radius: var(--radius-xl);
+}
+.hero.plans-hero > div + div {
+  border-left-color: rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.22);
+}
+@media (max-width: 1099px) {
+  .hero.plans-hero > div:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.22);
+  }
+  .hero.plans-hero > div:nth-child(2) {
+    border-left: 0;
+  }
+}
+.plans-hero .stat-label {
+  color: rgba(255, 255, 255, 0.92);
+}
+.plans-hero .stat-foot {
+  color: #fff;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ one loan */
+
+.loan-title,
+.loan-actions,
+.loan-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.loan-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 40px;
+  margin-bottom: 14px;
+}
+.loan-facts {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 12px 32px;
+  margin: 0;
+}
+.loan-facts dt {
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+.loan-facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ add form */
+
+.loan-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.loan-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.loan-form .is-wide {
+  grid-column: 1 / -1;
+}
+.loan-form .is-error {
+  color: var(--critical);
+}
+
+@media (max-width: 759px) {
+  .loan-facts {
+    grid-template-columns: repeat(2, auto);
+  }
+  .loan-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

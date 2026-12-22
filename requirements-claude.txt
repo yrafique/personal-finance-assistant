@@ -1,0 +1,3 @@
+# Only needed if you turn Claude on (LEDGER_ENABLE_CLAUDE=1). It sends redacted ledger data to Anthropic.
+anthropic>=0.60
+claude-agent-sdk>=0.1

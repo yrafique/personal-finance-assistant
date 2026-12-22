@@ -1,0 +1,83 @@
+/* Money flow: Sankey entrance, role swatches, category tiles. Base Sankey rules live in globals.css. */
+
+/* Legend swatches, by meaning */
+.sk-swatch.r-income { background: var(--c-income); }
+.sk-swatch.r-account { background: var(--c-neutral); }
+.sk-swatch.r-transfer { background: var(--c-transfer); }
+.sk-swatch.r-invest { background: var(--c-invest); }
+.sk-swatch.r-debt { background: var(--c-debt); }
+.sk-swatch.r-neutral { background: var(--c-neutral); }
+.sk-swatch.r-spending {
+  /* spending wears its category's family colour: a small sample of the families */
+  background: conic-gradient(var(--cat-home) 0 25%, var(--cat-food) 0 50%, var(--cat-shopping) 0 75%, var(--cat-leisure) 0);
+}
+
+.sk-icon {
+  pointer-events: none;
+}
+
+/* Entrance: nodes rise in column by column, then the ribbons flow in after
+   their source. Opacity + transform only; no "to" frame, so each settles on
+   its own resting opacity (dimmed or not). Delays are set inline per column. */
+@keyframes sk-node-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sk-bar-in {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+@keyframes sk-link-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+}
+.sk-node {
+  animation: sk-node-in 420ms var(--ease-spring) backwards;
+}
+.sk-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sk-bar-in 560ms var(--ease-spring) backwards;
+}
+.sk-link {
+  animation: sk-link-in 640ms var(--ease-spring) backwards;
+}
+
+@keyframes sk-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-node,
+  .sk-link {
+    animation: sk-fade 200ms ease backwards;
+    animation-delay: 0ms !important;
+  }
+  .sk-bar {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sk-bar,
+  .sk-link,
+  .sk-icon rect {
+    forced-color-adjust: none;
+  }
+  .sk-node:focus-visible .sk-bar,
+  .sk-node.is-selected .sk-bar {
+    stroke: Highlight;
+  }
+}
+
+.drill-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}

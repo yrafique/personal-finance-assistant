@@ -1,0 +1,38 @@
+# Your data. Never commit statements, exports or the ledger.
+/Statements/
+/sample/
+.ledger/
+*.csv
+*.xlsx
+*.xls
+*.pdf
+*.ofx
+*.qfx
+*.qif
+*.db
+*.db-*
+*.sqlite*
+redact_terms.txt
+
+# Secrets
+*.enc
+.env
+.env.*
+!.env.example
+
+# Generated
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+.next/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# Written by `next dev`
+web/AGENTS.md
+web/CLAUDE.md

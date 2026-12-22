@@ -1,0 +1,3 @@
+# Apple Silicon only. The models themselves are separate downloads; see the README.
+huggingface_hub>=0.30
+mlx-lm>=0.28

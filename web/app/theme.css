@@ -1,0 +1,494 @@
+/* Colour, material and motion system (Apple Wallet / Card / Health spirit).
+   Loaded after globals.css. Screen-specific styles live beside their screens.
+
+   Rules
+   - Mark colours (--c-*, --cat-*) paint marks: bars, rings, dots, chips, links.
+     Text never wears a mark colour; it uses --label* or an --ink-* token (AA, 4.5:1+).
+   - Every hue was run through the dataviz palette validator (scripts/validate_palette.js):
+       spending families, in order home→food→transport→shopping→health→leisure→debt,
+         light (#fff): all checks pass; worst adjacent CVD ΔE 11.8, normal-vision ΔE 20.5
+           (orange/aqua/yellow/pink sit under 3:1 on white, so every mark ships with a text label);
+         dark (#1c1c1e): all checks pass, all ≥ 3:1; worst adjacent CVD ΔE 11.1.
+       semantic set spend→income→transfer→debt→invest→health:
+         light: pass, worst adjacent CVD ΔE 8.8 (income vs spend, deutan), normal ΔE 19.7;
+         dark: pass, worst adjacent CVD ΔE 8.8, all ≥ 3:1.
+     Income vs spend is teal-green vs coral (not pure green vs red) so it survives deuteranopia.
+   - Ink contrast (text): light on #fff / #f5f5f7, dark on #1c1c1e / #101012 / #2c2c2e. */
+
+:root {
+  /* Semantic money colours (marks) */
+  --c-income: #00a387;
+  --c-spend: #e5484d;
+  --c-transfer: #257de0;
+  --c-invest: #6a4ce2;
+  --c-debt: #f47230;
+  --c-health: #ee7fac;
+  --c-neutral: #8e8e93;
+
+  /* The same meanings as text. 4.85–6.85:1 on #fff and #f5f5f7 */
+  --ink-income: #0b7a63;
+  --ink-spend: #c62f35;
+  --ink-transfer: #1f66c1;
+  --ink-invest: #5a3fd1;
+  --ink-debt: #b54a10;
+  --ink-health: #c22a6d;
+
+  /* Category families (marks), validated order */
+  --cat-home: #257de0;
+  --cat-food: #f47230;
+  --cat-transport: #00b894;
+  --cat-shopping: #f2a600;
+  --cat-health: #ee7fac;
+  --cat-leisure: #6a4ce2;
+  --cat-debt: #ec4647;
+  --cat-other: #8e8e93;
+
+  /* Sequential (daily spend heatmap): one hue, surface → coral */
+  --heat-0: var(--fill-2);
+  --heat-1: color-mix(in oklab, var(--c-spend) 18%, var(--surface));
+  --heat-2: color-mix(in oklab, var(--c-spend) 36%, var(--surface));
+  --heat-3: color-mix(in oklab, var(--c-spend) 58%, var(--surface));
+  --heat-4: color-mix(in oklab, var(--c-spend) 80%, var(--surface));
+  --heat-5: var(--c-spend);
+
+  /* Hero and wallet-card gradients. White text on every stop is 4.5:1 or better. */
+  --grad-hero: linear-gradient(135deg, #3442c8 0%, #5b2fc4 52%, #9b2f9a 100%);
+  --grad-card-indigo: linear-gradient(140deg, #1f2a5c 0%, #3a4fd8 100%);
+  --grad-card-plum: linear-gradient(140deg, #3b1d5e 0%, #8e3bbf 100%);
+  --grad-card-emerald: linear-gradient(140deg, #0c3b35 0%, #0b7663 100%);
+  --grad-card-garnet: linear-gradient(140deg, #4a1717 0%, #c2413b 100%);
+  --grad-card-ocean: linear-gradient(140deg, #0d3b66 0%, #1b6fb0 100%);
+  --grad-card-graphite: linear-gradient(140deg, #232327 0%, #5c5c66 100%);
+  --grad-card-rose: linear-gradient(140deg, #4d1230 0%, #b4235f 100%);
+  /* Soft, colourful wash behind the content plane; gives the materials something to blur. */
+  --ambient-1: rgba(91, 108, 255, 0.1);
+  --ambient-2: rgba(238, 127, 172, 0.08);
+  --ambient-3: rgba(0, 184, 148, 0.07);
+
+  /* Materials */
+  --material-chrome: rgba(246, 246, 250, 0.68);
+  --material-sheet: rgba(255, 255, 255, 0.82);
+  --material-blur: blur(28px) saturate(185%);
+  --material-edge: inset 0 0.5px 0 rgba(255, 255, 255, 0.7);
+  --shadow-raised: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(17, 24, 64, 0.08);
+  --shadow-hero: 0 1px 2px rgba(30, 20, 90, 0.18), 0 14px 40px rgba(66, 40, 180, 0.26);
+
+  /* Motion. A critically damped spring (damping 1.0, response ~0.5s) as a CSS easing,
+     for entrances that are not gesture-driven. Gesture motion uses Motion springs. */
+  --ease-spring: linear(0, 0.0788, 0.2359, 0.4028, 0.5507, 0.6709, 0.7636, 0.8327, 0.8831, 0.919, 0.9444, 0.9621, 0.9743, 0.9826, 0.9883, 0.9922, 0.9948, 0.9965, 0.9977, 0.9985, 1);
+  --press-scale: 0.97;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-income: #16b894;
+    --c-spend: #fa625a;
+    --c-transfer: #338ced;
+    --c-invest: #9887ef;
+    --c-debt: #e76624;
+    --c-health: #e24d8b;
+    --c-neutral: #8e8e93;
+
+    /* 6.7–9.3:1 on #1c1c1e, 5.5:1+ on #2c2c2e */
+    --ink-income: #3ad6b0;
+    --ink-spend: #ff7a70;
+    --ink-transfer: #5aa6ff;
+    --ink-invest: #ab9dff;
+    --ink-debt: #ff9a5c;
+    --ink-health: #ff7ab3;
+
+    --cat-home: #338ced;
+    --cat-food: #e76624;
+    --cat-transport: #00a888;
+    --cat-shopping: #d28e05;
+    --cat-health: #e24d8b;
+    --cat-leisure: #9887ef;
+    --cat-debt: #eb6263;
+    --cat-other: #7c7c82;
+
+    --grad-hero: linear-gradient(135deg, #2b36a8 0%, #4a25a8 52%, #82257f 100%);
+    --ambient-1: rgba(91, 108, 255, 0.13);
+    --ambient-2: rgba(226, 77, 139, 0.09);
+    --ambient-3: rgba(0, 168, 136, 0.08);
+
+    --material-chrome: rgba(30, 30, 34, 0.62);
+    --material-sheet: rgba(36, 36, 40, 0.8);
+    --material-edge: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+    --shadow-raised: 0 0 0 0.5px rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shadow-hero: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 14px 40px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Increase contrast: solid materials, defined edges, darker inks. */
+@media (prefers-contrast: more) {
+  :root {
+    --material-chrome: #ececf0;
+    --material-sheet: #ffffff;
+    --material-edge: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    --ink-income: #065c4a;
+    --ink-spend: #a3232a;
+    --ink-transfer: #154f99;
+    --ink-invest: #4529b0;
+    --ink-debt: #8c3a0b;
+    --ink-health: #9c1f56;
+    --ambient-1: transparent;
+    --ambient-2: transparent;
+    --ambient-3: transparent;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --material-chrome: #1c1c1e;
+      --material-sheet: #1c1c1e;
+      --material-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+      --ink-income: #6ff0cf;
+      --ink-spend: #ffa39b;
+      --ink-transfer: #8cc2ff;
+      --ink-invest: #cbc2ff;
+      --ink-debt: #ffbb8f;
+      --ink-health: #ffa6cc;
+    }
+  }
+}
+
+/* Reduce transparency: frosted becomes solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --material-chrome: var(--surface-2);
+    --material-sheet: var(--surface);
+    --material-blur: none;
+  }
+}
+
+/* ------------------------------------------------------------------ ambient plane */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vw 40vh at 18% -6%, var(--ambient-1), transparent 70%),
+    radial-gradient(50vw 36vh at 96% 4%, var(--ambient-2), transparent 70%),
+    radial-gradient(60vw 50vh at 60% 110%, var(--ambient-3), transparent 70%);
+}
+
+/* ------------------------------------------------------------------ chrome materials */
+
+.sidebar {
+  background: var(--material-chrome);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  box-shadow: var(--material-edge);
+}
+.topbar {
+  background: var(--material-chrome) !important;
+}
+.nav-sheet {
+  background: var(--material-sheet);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+}
+
+/* Navigation: each section has its own tinted glyph tile (Settings-style) and a
+   selection pill that glides between items. */
+.nav-link {
+  position: relative;
+  isolation: isolate;
+}
+.nav-link.is-active {
+  background: transparent;
+}
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px;
+  background: var(--accent-fill);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.nav-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  flex: none;
+  color: #fff;
+  background: var(--nav-tint, var(--accent));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.nav-link .nav-glyph svg {
+  color: #fff;
+}
+.nav-sheet .nav-glyph {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+/* Respond on pointer-down, not on release. Transform only. */
+.btn,
+.icon-btn,
+.chip,
+.notice,
+.nav-link,
+.bar-row.is-link,
+.pressable {
+  transition-property: transform, background-color, box-shadow, color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-spring);
+}
+.btn:active,
+.icon-btn:active,
+.chip:active,
+.notice:active,
+.nav-link:active,
+.pressable:active {
+  transform: scale(var(--press-scale));
+  transition-duration: 80ms;
+}
+.bar-row.is-link:active {
+  transform: scale(0.99);
+  transition-duration: 80ms;
+}
+
+/* Cards rise in with a short stagger. Opacity + transform only; nothing reflows. */
+@keyframes fa-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stagger > * {
+  animation: fa-rise 560ms var(--ease-spring) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(7) { animation-delay: 240ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 280ms; }
+
+/* ------------------------------------------------------------------ category chip */
+
+.cat-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--cat-size, 28px);
+  height: var(--cat-size, 28px);
+  border-radius: calc(var(--cat-size, 28px) * 0.3);
+  background: var(--cat-color);
+  color: var(--cat-on, #fff);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.cat-icon.is-round {
+  border-radius: 50%;
+}
+.cat-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat-color);
+}
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 9px 2px 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat-color) 14%, transparent);
+  color: var(--label);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cat-chip > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------ merchant monogram */
+
+.monogram {
+  /* Initials are text, so the disc is a soft tint of the family colour and the
+     initials a deeper shade of it: AA on every family, light and dark. */
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--mono-size, 32px);
+  height: var(--mono-size, 32px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mono-color) 17%, var(--surface));
+  color: color-mix(in srgb, var(--mono-color) 50%, var(--label));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mono-color) 30%, transparent);
+  font-size: calc(var(--mono-size, 32px) * 0.38);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ------------------------------------------------------------------ rings */
+
+.ring {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.ring-track {
+  opacity: 0.2;
+}
+.ring-lap {
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.45));
+}
+.ring-wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* ------------------------------------------------------------------ sparkline */
+
+.sparkline {
+  display: block;
+  overflow: visible;
+}
+
+/* ------------------------------------------------------------------ hero gradient card */
+
+.card-hero {
+  position: relative;
+  color: #fff;
+  background: var(--grad-hero);
+  box-shadow: var(--shadow-hero);
+  overflow: hidden;
+  isolation: isolate;
+}
+.card-hero::after {
+  /* a soft highlight across the top, like light catching the card */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.18), transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, rgba(255, 140, 200, 0.18), transparent 70%);
+  pointer-events: none;
+}
+.card-hero .secondary,
+.card-hero .stat-label,
+.card-hero .stat-foot {
+  color: rgba(255, 255, 255, 0.86);
+}
+.card-hero a {
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------ empty states */
+
+.empty-illus {
+  display: block;
+  margin: 0 auto 10px;
+}
+.empty-illus .ill-a { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.empty-illus .ill-b { fill: color-mix(in srgb, var(--c-income) 22%, var(--surface)); }
+.empty-illus .ill-c { fill: color-mix(in srgb, var(--c-health) 22%, var(--surface)); }
+.empty-illus .ill-line { stroke: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.empty-illus .ill-fg { fill: var(--surface); }
+
+/* ------------------------------------------------------------------ count-up */
+
+.countup {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * {
+    animation: fa-fade 200ms ease both;
+    animation-delay: 0ms !important;
+  }
+  .btn:active,
+  .icon-btn:active,
+  .chip:active,
+  .notice:active,
+  .nav-link:active,
+  .pressable:active,
+  .bar-row.is-link:active {
+    transform: none;
+    opacity: 0.72;
+  }
+}
+@keyframes fa-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .cat-icon,
+  .monogram,
+  .nav-glyph {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  }
+  .card-hero::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cat-icon,
+  .monogram,
+  .nav-glyph,
+  .cat-dot {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ------------------------------------------------------------------ bar list with category icons */
+
+.bar-name > .bar-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-name:has(> .cat-icon) {
+  align-items: center;
+  gap: 10px;
+}
+.bar-row:has(.cat-icon) .bar-value {
+  align-self: center;
+}
+.bar-track.has-icon {
+  margin-left: 36px;
+}
+.bar-fill {
+  width: 100%;
+  will-change: transform;
+}

@@ -1,0 +1,535 @@
+/* Accounts: Wallet-style cards, account glyphs, statement check and coverage.
+   Text on the wallet gradients is white (or 92% white): 4.56:1 or better on every stop. */
+
+/* ------------------------------------------------------------------ groups */
+
+.acct-balances {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.acct-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 10px 2px;
+}
+.acct-group-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label-2-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.account-grid.wallet-grid {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+/* ------------------------------------------------------------------ account glyph tile */
+
+.acct-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--acct-size, 32px);
+  height: var(--acct-size, 32px);
+  border-radius: calc(var(--acct-size, 32px) * 0.28);
+  background: var(--acct-bg);
+  color: #fff;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.acct-glyph.is-blank {
+  --acct-size: 30px;
+  background: var(--fill);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ plain account cards */
+
+.acct-card {
+  gap: 4px;
+  box-shadow: var(--shadow-raised);
+}
+.acct-card .account-inst {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.acct-inst-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.acct-stale {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ wallet card */
+
+.wallet-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 204px;
+  padding: 16px 18px 16px;
+  border-radius: 18px;
+  color: #fff;
+  background: var(--wallet-grad, var(--grad-card-graphite));
+  box-shadow: var(--shadow-raised);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Light catching the card's top-left edge, plus a soft inner rim. */
+.wallet-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 0% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
+    radial-gradient(70% 90% at 110% 120%, rgba(0, 0, 0, 0.18), transparent 70%);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+/* A sheen that sweeps across on hover (transform only). */
+.wallet-sheen {
+  position: absolute;
+  inset: -20% -60%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.1) 50%, transparent 60%);
+  transform: translate3d(-55%, 0, 0);
+  transition: transform 900ms var(--ease-spring);
+}
+@media (hover: hover) {
+  .wallet-card:hover .wallet-sheen {
+    transform: translate3d(55%, 0, 0);
+  }
+}
+.wallet-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.wallet-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3);
+}
+.wallet-inst {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wallet-card .account-name {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+.wallet-card .util.wallet-util {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "bal ring"
+    "text ring";
+  align-items: center;
+  gap: 2px 14px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.wallet-bal {
+  grid-area: bal;
+  min-width: 0;
+}
+.wallet-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.02em;
+}
+.wallet-card .account-balance {
+  margin-top: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-card .util-track.wallet-ring {
+  grid-area: ring;
+  display: block;
+  height: auto;
+  background: none;
+  border-radius: 50%;
+  overflow: visible;
+}
+.wallet-card .wallet-ring .ring-track {
+  opacity: 0.24;
+}
+.wallet-card .util.is-unknown .util-track.wallet-ring {
+  background: none;
+  opacity: 0.85;
+}
+.wallet-card .util-text.wallet-util-text {
+  grid-area: text;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 0.8125rem;
+  color: #fff;
+}
+.wallet-card .util.is-unknown .util-text {
+  color: rgba(255, 255, 255, 0.92);
+}
+.wallet-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wallet-foot {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.22);
+}
+.wallet-card .account-foot {
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 0;
+  font-size: 0.75rem;
+}
+.wallet-stale {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-weight: 600;
+}
+/* The plot is revealed left to right: a surface-coloured veil slides away (transform only). */
+@keyframes nw-wipe {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(101%, 0, 0);
+  }
+}
+
+/* ------------------------------------------------------------------ statement check */
+
+.recon-summary .recon {
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+}
+.recon-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+}
+.recon.is-match .recon-badge {
+  background: var(--c-income);
+}
+.recon.is-diff .recon-badge {
+  background: var(--c-spend);
+}
+.recon.is-unchecked .recon-badge {
+  background: var(--c-neutral);
+}
+.recon .recon-badge svg {
+  color: #fff;
+}
+.recon.is-match .recon-word {
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ coverage */
+
+.coverage-row {
+  grid-template-columns: minmax(180px, 250px) minmax(0, 1fr);
+}
+.coverage-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.coverage-id {
+  min-width: 0;
+}
+.coverage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.coverage-pill.is-issue {
+  color: var(--critical);
+}
+.coverage-pill.is-ok {
+  color: var(--inflow);
+}
+.coverage-row .timeline {
+  gap: 4px;
+}
+.coverage-row .tl-cell {
+  height: 24px;
+  border-radius: 6px;
+  animation: tl-in 520ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+.coverage-row .tl-cell.is-covered {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 14%, var(--chart-income)), var(--chart-income));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+}
+@keyframes tl-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tl-cell.is-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+}
+@media (max-width: 759px) {
+  .coverage-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coverage-pill {
+    margin-top: 4px;
+  }
+  .account-grid.wallet-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-sheen {
+    transition: none;
+    transform: translate3d(-55%, 0, 0) !important;
+  }
+  .coverage-row .tl-cell {
+    animation: fa-fade 200ms ease both;
+    animation-delay: 0ms;
+  }
+}
+@keyframes nw-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-contrast: more) {
+  .wallet-card::before,
+  .wallet-sheen {
+    display: none;
+  }
+  .wallet-card {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  }
+  .wallet-flag,
+  .wallet-stale {
+    background: #000;
+  }
+}
+@media (forced-colors: active) {
+  .wallet-card {
+    forced-color-adjust: auto;
+    border: 1px solid CanvasText;
+  }
+  .acct-glyph,
+  .recon-badge {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Owner-stated status: statements not needed, account closed */
+.tl-cell.is-optional {
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--separator);
+  background-image: repeating-linear-gradient(135deg, var(--separator) 0 1px, transparent 1px 5px);
+}
+.tl-cell.is-closed {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.coverage-pill.is-closed {
+  color: var(--label-2);
+}
+.gap-list .is-optional,
+.gap-list .is-closed {
+  color: var(--label-2);
+}
+
+/* ------------------------------------------------------------------ connected banks */
+
+.bank-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bank-row {
+  padding: 14px 0;
+  border-top: 1px solid var(--separator);
+}
+.bank-row:first-child {
+  border-top: 0;
+}
+.bank-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bank-glyph {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--label-2-strong);
+}
+.bank-id {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.bank-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  margin: 0;
+}
+.bank-sub,
+.bank-error {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+.bank-error {
+  color: var(--critical, var(--label-2-strong));
+}
+.bank-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bank-confirm {
+  font-size: 0.875rem;
+  color: var(--label-2-strong);
+}
+.bank-accounts {
+  list-style: none;
+  margin: 10px 0 0 46px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.bank-accounts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bank-mask {
+  color: var(--label-2);
+}
+.bank-mapped {
+  color: var(--label-2-strong);
+}
+.bank-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--fill-2);
+  margin-bottom: 12px;
+}
+.bank-note.is-error svg {
+  color: var(--critical, var(--label-2-strong));
+}
+.bank-note-text {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .bank-accounts {
+    margin-left: 0;
+  }
+}

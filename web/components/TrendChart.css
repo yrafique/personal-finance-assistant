@@ -1,0 +1,50 @@
+/* Income/spending columns: each bar rises from the baseline when the chart first
+   appears, month by month. Transform + opacity only (scaleY from the bar's foot),
+   so nothing reflows; the selected month's fade is an opacity change. */
+
+.trend-chart .recharts-bar-rectangle path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: trend-rise 720ms var(--ease-spring) both;
+  transition: fill-opacity 200ms ease;
+}
+.trend-chart .recharts-bar-rectangle:nth-child(2) path { animation-delay: 30ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(3) path { animation-delay: 60ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(4) path { animation-delay: 90ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(5) path { animation-delay: 120ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(6) path { animation-delay: 150ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(7) path { animation-delay: 180ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(8) path { animation-delay: 210ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(9) path { animation-delay: 240ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(10) path { animation-delay: 270ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(11) path { animation-delay: 300ms; }
+.trend-chart .recharts-bar-rectangle:nth-child(n + 12) path { animation-delay: 330ms; }
+
+@keyframes trend-rise {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trend-chart .recharts-bar-rectangle path {
+    animation: trend-fade 200ms ease both;
+    animation-delay: 0ms !important;
+  }
+}
+@keyframes trend-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

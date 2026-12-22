@@ -1,0 +1,341 @@
+/* Overview screen. Everything is scoped under .overview so the shared .hero / .notice /
+   .alert-* / .flow-list rules other screens use stay as they are. */
+
+/* ------------------------------------------------------------------ hero: net card + three tiles */
+
+.overview .hero.ov-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.overview .hero.ov-hero > div {
+  padding: 18px 20px;
+  border: 0;
+  min-width: 0;
+  grid-column: auto;
+}
+
+/* The one bold element on the screen: net on the hero gradient. */
+.overview .ov-net {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.overview .ov-net .hero-value {
+  color: #fff;
+}
+.overview .ov-net .stat-label {
+  font-weight: 600;
+}
+.ov-net-trend {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+.ov-net-trend .sparkline {
+  flex: 0 1 168px;
+  min-width: 0;
+  height: 48px;
+}
+.ov-net-caption {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+.card-hero .skeleton-text {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Quiet stat tiles: a tinted glyph, the figure, and a small picture whose box is always there. */
+.ov-kpi {
+  display: flex;
+  flex-direction: column;
+  --tile: var(--accent);
+}
+.ov-kpi.is-income {
+  --tile: var(--c-income);
+}
+.ov-kpi.is-spend {
+  --tile: var(--c-spend);
+}
+.ov-kpi.is-compare {
+  --tile: var(--c-invest);
+}
+.ov-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ov-kpi-label > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--tile);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.overview .ov-kpi .stat-value {
+  margin-top: 10px;
+}
+.ov-kpi-viz {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  min-height: 48px;
+  min-width: 0;
+}
+.ov-kpi-viz .sparkline {
+  flex: 0 1 112px;
+  min-width: 0;
+  height: 32px;
+}
+.ov-viz-caption {
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ov-viz-caption strong {
+  color: var(--label);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1099px) {
+  .overview .hero.ov-hero {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .overview .hero.ov-hero > .ov-net {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: flex-end;
+    border: 0;
+  }
+}
+@media (max-width: 599px) {
+  .overview .hero.ov-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .overview .hero.ov-hero > div {
+    padding: 16px;
+  }
+  .overview .hero.ov-hero > .ov-net {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .overview .hero.ov-hero > .ov-kpi.is-compare {
+    grid-column: 1 / -1;
+  }
+  .ov-viz-caption.is-spark {
+    display: none;
+  }
+  .ov-kpi-viz .sparkline {
+    flex-basis: 100%;
+    max-width: 140px;
+  }
+}
+
+/* ------------------------------------------------------------------ notices */
+
+.overview .notice {
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 12px;
+}
+.ov-notice-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tint) 15%, transparent);
+  color: var(--tint-ink);
+}
+.overview .notice .ov-notice-glyph svg {
+  color: inherit;
+}
+.ov-notice-glyph.is-info {
+  --tint: var(--accent);
+  --tint-ink: var(--accent);
+}
+.ov-notice-glyph.is-warning {
+  --tint: var(--c-debt);
+  --tint-ink: var(--warning);
+}
+.ov-notice-glyph.is-critical {
+  --tint: var(--critical);
+  --tint-ink: var(--critical);
+}
+.ov-notice-glyph.is-review {
+  --tint: var(--c-invest);
+  --tint-ink: var(--ink-invest);
+}
+
+/* ------------------------------------------------------------------ trend placeholder */
+
+.ov-chart-placeholder {
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 51px, var(--chart-grid, var(--hairline)) 51px 52px),
+    var(--fill-2);
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------------ worth a look */
+
+.overview .ov-alerts .alert-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+.overview .ov-alerts .alert-meta {
+  align-items: center;
+  row-gap: 4px;
+}
+.ov-alert-chip {
+  margin-left: 2px;
+}
+
+/* ------------------------------------------------------------------ coming up */
+
+.overview .ov-upcoming li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 9px 0;
+}
+.ov-upcoming-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ov-upcoming-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ data as of */
+
+.overview .ov-fresh-row {
+  align-items: center;
+}
+/* Same tile as on Accounts (viz/AccountGlyph): cards in their wallet gradient,
+   bank accounts blue, investments violet, loans orange. */
+.overview .acct-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--acct-size, 32px);
+  height: var(--acct-size, 32px);
+  border-radius: calc(var(--acct-size, 32px) * 0.28);
+  background: var(--acct-bg);
+  color: #fff;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.ov-fresh-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.overview .ov-fresh-status .fresh-icon {
+  margin-top: 0;
+}
+
+/* ------------------------------------------------------------------ card limits */
+
+.overview .ov-limits > li.ov-limit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+.ov-limit-ring {
+  display: inline-flex;
+  flex: none;
+}
+.ov-limit-ring.is-unknown .ring-track {
+  stroke-dasharray: 2 3;
+  opacity: 0.45;
+}
+.ov-limit-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.ov-limit-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-limit-amt {
+  font-size: 0.8125rem;
+}
+.ov-limit-status {
+  justify-content: flex-end;
+  text-align: right;
+}
+.ov-limit-status.is-unknown {
+  color: var(--label-2);
+  max-width: 13em;
+}
+@media (max-width: 599px) {
+  .overview .ov-limits > li.ov-limit {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ov-limit-status {
+    grid-column: 2;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .ov-limit-status.is-unknown {
+    max-width: none;
+  }
+}
+
+/* ------------------------------------------------------------------ contrast and forced colours */
+
+@media (prefers-contrast: more) {
+  .ov-glyph,
+  .ov-notice-glyph,
+  .overview .acct-glyph {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+  .ov-net-caption {
+    color: #fff;
+  }
+}
+@media (forced-colors: active) {
+  .ov-glyph,
+  .ov-notice-glyph,
+  .overview .acct-glyph {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}

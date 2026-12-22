@@ -1,0 +1,5 @@
+-r requirements.txt
+# The Ask test uses a stand-in for Claude but needs the client's error types.
+anthropic>=0.60
+pytest>=8
+ruff>=0.8

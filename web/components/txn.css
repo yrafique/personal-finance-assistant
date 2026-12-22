@@ -1,0 +1,332 @@
+/* Transactions: the shared table, filters, category picker, details drawer.
+   Loaded after globals.css and theme.css (it is imported by the table and the drawer). */
+
+/* The card clips its corners with overflow: clip, which (unlike hidden) is not a scroll
+   container, so the header can stick to the page while the rows scroll under its material. */
+.card.is-flush:has(.table-scroll > .txn-table) {
+  overflow: clip;
+}
+@media (min-width: 760px) {
+  .table-scroll:has(> .txn-table) {
+    overflow: visible;
+  }
+}
+@media (max-width: 899px) {
+  .txn-table {
+    --sticky-top: calc(52px + env(safe-area-inset-top));
+  }
+}
+/* Scroll edge: a hairline appears under the header only where it floats over rows. */
+.txn-table th {
+  /* Mostly opaque so neighbouring header cells blur to the same tone (no seams). */
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow: inset 0 -0.5px 0 var(--separator);
+  border-bottom: 0;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .txn-table th {
+    background: var(--surface);
+  }
+}
+
+/* ------------------------------------------------------------------ rows */
+
+.txn-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.txn-line > .txn-desc {
+  flex: 1;
+}
+.txn-table tbody tr {
+  transition: background-color 140ms var(--ease-spring), box-shadow 140ms var(--ease-spring);
+}
+.txn-table tbody tr.is-openable:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--fill-2));
+}
+/* Press feedback arrives on pointer-down, before the drawer opens. */
+.txn-table tbody tr.is-openable:active {
+  background: var(--accent-fill);
+  transition-duration: 60ms;
+}
+.txn-table tbody tr:has(select:focus-visible) {
+  background: var(--fill-2);
+}
+.txn-mono {
+  transition: transform 220ms var(--ease-spring);
+}
+.txn-table tbody tr.is-openable:hover .txn-mono {
+  transform: scale(1.06);
+}
+.txn-table tbody tr.is-openable:active .txn-mono {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .txn-table tbody tr.is-openable:hover .txn-mono,
+  .txn-table tbody tr.is-openable:active .txn-mono {
+    transform: none;
+  }
+}
+.txn-open:hover {
+  color: var(--label);
+}
+.txn-table .money.is-inflow {
+  color: var(--ink-income);
+}
+.txn-amount {
+  letter-spacing: -0.005em;
+}
+
+/* ------------------------------------------------------------------ category picker with its glyph */
+
+.cat-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  /* a floor so the name never collapses to the glyph when a filter leaves short names */
+  min-width: 9.5rem;
+}
+.cat-select-icon {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.cat-select > select {
+  min-width: 0;
+  width: 100%;
+}
+.select-inline.has-icon {
+  padding-left: 30px;
+}
+.select.has-icon {
+  padding-left: 32px;
+}
+.cat-select > .select.has-icon {
+  min-height: 36px;
+}
+.cat-select > .select-inline.has-icon:active,
+.cat-select > .select.has-icon:active {
+  background-color: var(--fill);
+}
+
+/* ------------------------------------------------------------------ filters */
+
+.filter-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.filter-field > .select {
+  width: 100%;
+  min-width: 0;
+}
+.filter-icon {
+  position: absolute;
+  left: 9px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--label-2);
+  pointer-events: none;
+}
+.filter-field > .select.has-icon {
+  padding-left: 34px;
+}
+.search .input {
+  transition: box-shadow 160ms var(--ease-spring);
+}
+.filters .btn[disabled] {
+  opacity: 0.55;
+}
+.filter-chips {
+  list-style: none;
+  margin: -8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 3px 9px 3px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-fill);
+  color: var(--label);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-spring), background-color 140ms;
+}
+.filter-chip:not(:has(.cat-icon)) {
+  padding-left: 10px;
+}
+.filter-chip > span:not(.cat-icon) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filter-chip svg {
+  flex: none;
+  color: var(--label-2);
+}
+.filter-chip:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.filter-chip:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-chip:active {
+    transform: none;
+    opacity: 0.72;
+  }
+}
+
+/* ------------------------------------------------------------------ details drawer */
+
+.drawer-grip {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 4px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--label-3);
+  opacity: 0.55;
+  cursor: grab;
+  touch-action: none;
+  /* a wider hit area than the visible pill */
+  box-shadow: 0 0 0 7px transparent;
+  z-index: 2;
+}
+.drawer-grip:hover {
+  opacity: 0.9;
+}
+.drawer-header:active,
+.drawer-grip:active,
+.sheet-grabber:active {
+  cursor: grabbing;
+}
+.drawer-header {
+  cursor: grab;
+  grid-template-areas:
+    "mono head close"
+    "amount amount amount"
+    "chips chips chips";
+  row-gap: 8px;
+}
+.drawer-header > .drawer-mono {
+  grid-area: mono;
+}
+.drawer-heading {
+  grid-area: head;
+  min-width: 0;
+}
+.drawer-header > .icon-btn {
+  grid-area: close;
+  align-self: start;
+  cursor: pointer;
+}
+.drawer-header > .drawer-amount {
+  grid-area: amount;
+}
+.drawer-chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.drawer-title {
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+.drawer-amount {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-top: 6px;
+}
+.drawer-mono {
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3), 0 4px 14px color-mix(in srgb, var(--mono-color) 35%, transparent);
+}
+.drawer-section-title {
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 759px) {
+  .drawer-header {
+    padding: 8px 18px 12px;
+  }
+  .drawer-amount {
+    font-size: 1.75rem;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .drawer {
+    border: 1px solid var(--separator);
+  }
+  .filter-chip {
+    box-shadow: inset 0 0 0 1px var(--separator);
+  }
+}
+@media (forced-colors: active) {
+  .drawer,
+  .toast {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ------------------------------------------------------------------ phones: list rows */
+
+@media (max-width: 759px) {
+  .txn-line {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .txn-table .txn-mono {
+    --mono-size: 32px;
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  .txn-table td.c-cat .cat-select,
+  .txn-table td.c-cat .txn-cat {
+    max-width: 156px;
+  }
+  .txn-table td.c-cat .txn-cat {
+    align-items: flex-end;
+  }
+  .txn-table td.c-date {
+    padding-left: 42px !important;
+  }
+}
+
+/* A soft tint of the category colour with initials in a deeper shade of it: the initials are text,
+   so they must reach 4.5:1 whatever the family colour is (white on orange or grey does not). */
+.drawer-mono {
+  background: color-mix(in srgb, var(--mono-color) 17%, var(--material-sheet));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mono-color) 32%, transparent), 0 4px 14px color-mix(in srgb, var(--mono-color) 22%, transparent);
+}
+
+/* Vibrancy: over a translucent sheet, secondary text is a notch stronger so it stays AA on
+   whatever the sheet is blurring. */
+.drawer {
+  --label-2: color-mix(in srgb, var(--label-2) 78%, var(--label));
+}

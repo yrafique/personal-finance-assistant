@@ -1,0 +1,260 @@
+/* Spending: family donut, family legend, category and merchant rows, drill levels. */
+
+.spend-level {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ------------------------------------------------------------------ donut */
+
+.donut {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.donut-svg {
+  display: block;
+  overflow: visible;
+}
+.donut-slice {
+  cursor: pointer;
+}
+.donut-track {
+  stroke: var(--fill-2);
+}
+.donut-center {
+  position: absolute;
+  inset: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+  pointer-events: none;
+  line-height: 1.15;
+}
+.donut-kicker {
+  color: var(--label-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.donut-amount {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  color: var(--label);
+  white-space: nowrap;
+}
+.donut-sub {
+  color: var(--label-2);
+  font-size: 0.75rem;
+  min-height: 1.15em;
+}
+
+.spend-summary .split-head {
+  margin-bottom: 10px;
+}
+.spend-donut-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 640px);
+  align-items: center;
+  gap: 12px 40px;
+}
+
+/* ------------------------------------------------------------------ family legend (also the table view) */
+
+.fam-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fam-legend li + li .fam-row {
+  border-top: 0.5px solid var(--hairline);
+}
+.fam-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--label);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-spring);
+}
+.fam-row:hover {
+  background: var(--fill-2);
+}
+.fam-row:active {
+  transform: scale(0.99);
+}
+/* Recede without losing AA: the swatch fades, the name steps down to secondary ink. */
+.fam-row .fam-swatch {
+  transition: opacity 180ms var(--ease-spring);
+}
+.fam-row.is-dim .fam-swatch {
+  opacity: 0.3;
+}
+.fam-row.is-dim .fam-name {
+  color: var(--label-2);
+}
+.fam-row[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--cat-color) 14%, transparent);
+}
+.fam-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--cat-color);
+}
+.fam-name {
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fam-count,
+.fam-share {
+  color: var(--label-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.fam-share {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fam-amount {
+  font-weight: 600;
+  text-align: right;
+  min-width: 6.5em;
+}
+
+/* ------------------------------------------------------------------ drill headers and merchant rows */
+
+.drill-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.drill-head > div {
+  min-width: 0;
+}
+
+.merchant-row {
+  width: calc(100% + 20px);
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+}
+.merchant-row .bar-name {
+  align-items: center;
+  gap: 10px;
+}
+.merchant-row .bar-name > .monogram {
+  overflow: visible;
+}
+.merchant-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.merchant-row .bar-value {
+  align-self: center;
+}
+.bar-track.has-mono {
+  margin-left: 38px;
+}
+
+/* Money that isn't spending: a glyph tile beside each kind. */
+.flow-list.has-glyphs li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.flow-list.has-glyphs .cat-icon {
+  grid-row: span 2;
+  align-self: start;
+  margin-top: 1px;
+}
+.flow-list.has-glyphs .flow-explainer {
+  grid-column: 2 / -1;
+}
+
+@media (max-width: 759px) {
+  .spend-donut-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .fam-legend {
+    width: 100%;
+  }
+  .fam-amount {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fam-row:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .fam-swatch {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+  .fam-row[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Rows with a leading tile: the name (not the tile) truncates, and on a phone
+   the meta line drops under the name instead of running into the amount. */
+.spend-level .bar-name > .cat-icon + span,
+.spend-level .bar-name > .monogram + span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 759px) {
+  .spend-level .bar-name {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .spend-level .bar-name > .bar-meta {
+    flex-basis: 100%;
+    white-space: normal;
+    margin-left: 36px;
+    margin-top: -2px;
+  }
+  .spend-level .merchant-row .bar-name > .bar-meta {
+    margin-left: 38px;
+  }
+  .spend-level .bar-name > .cat-icon,
+  .spend-level .bar-name > .monogram {
+    align-self: flex-start;
+  }
+}
+

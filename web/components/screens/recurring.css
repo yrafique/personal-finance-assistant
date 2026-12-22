@@ -1,0 +1,153 @@
+/* Recurring: a gradient summary card (the one bold element), a quiet segmented cost bar,
+   and tables with merchant monograms, cadence badges and next-date chips. */
+
+.rec-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+}
+.rec-summary > div {
+  padding: 22px 24px;
+  min-width: 0;
+}
+.rec-summary > div + div {
+  border-left: 0.5px solid rgba(255, 255, 255, 0.22);
+}
+.rec-summary .hero-value,
+.rec-summary .stat-value {
+  color: #fff;
+}
+.rec-summary .hero-value {
+  font-size: 3rem;
+}
+@media (max-width: 899px) {
+  .rec-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rec-summary > div:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.22);
+  }
+  .rec-summary > div:nth-child(2) {
+    border-left: 0;
+  }
+}
+@media (max-width: 599px) {
+  .rec-summary > div {
+    padding: 16px;
+  }
+  .rec-summary .hero-value {
+    font-size: 2.5rem;
+  }
+}
+
+/* Segmented bar: 2px surface gaps, 4px rounded ends, label and amount in the legend below. */
+.rec-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  transform-origin: left center;
+}
+.rec-bar-seg {
+  display: block;
+  flex-basis: 0;
+  min-width: 4px;
+}
+.rec-bar-seg:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.rec-bar-seg:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.rec-bar-seg:only-child {
+  border-radius: 4px;
+}
+.rec-legend {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px 24px;
+}
+.rec-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.rec-legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--label-2);
+}
+.rec-legend .money {
+  font-weight: 600;
+}
+
+/* Cadence badge and next-date chip */
+.cadence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--fill-2);
+  color: var(--label);
+}
+.cadence-badge svg {
+  flex: none;
+  color: var(--label-2);
+}
+.cadence-badge.is-annual,
+.cadence-badge.is-yearly {
+  background: color-mix(in srgb, var(--c-invest) 12%, transparent);
+}
+.cadence-badge.is-monthly {
+  background: color-mix(in srgb, var(--c-transfer) 11%, transparent);
+}
+.next-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 12px;
+  background: var(--fill-2);
+}
+.next-chip > svg {
+  flex: none;
+  color: var(--label-2);
+}
+.next-chip.is-due-soon {
+  background: var(--accent-fill);
+}
+.next-chip.is-overdue {
+  background: var(--warning-fill);
+}
+.next-date {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.rec-table td.c-date {
+  white-space: normal;
+}
+.rec-table .txn-amount {
+  letter-spacing: -0.005em;
+}
+.next-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.next-text .t-footnote {
+  white-space: nowrap;
+}
