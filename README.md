@@ -93,7 +93,7 @@ Spending totals are easy to get wrong without noticing: a card payment counted t
 </picture>
 </p>
 
-Two local processes and one file. The browser only talks to the web app, which forwards `/api/*` to the engine ([next.config.ts](web/next.config.ts)). Plaid is optional: without your own keys, that package does nothing. Statements win over the bank feed, in whichever order they arrive.
+Two local processes and one file. Unless you connect a bank, the browser only talks to the web app, which forwards `/api/*` to the engine ([next.config.ts](web/next.config.ts)). Plaid is optional: without your own keys, that package does nothing. Statements win over the bank feed, in whichever order they arrive.
 
 ## The path of one statement
 
@@ -146,10 +146,10 @@ diff = None if opening is None or closing is None else sign * opening + total - 
 - **Same file twice.** A row's id is a SHA-256 of account, date, cents, description and a counter, so importing again adds nothing.
 - **Three equal coffees in one day** stay three. When exports overlap, the app keeps the most copies seen in any single file ([`dedup_overlapping`](engine/ingest/parsers.py)).
 - **Statement and bank feed.** Same account, same amount, at most five days apart: the feed's row is hidden and your corrections move to the statement's row ([`settle.py`](engine/ledger/settle.py)).
-- **Card payments and transfers.** Both halves are found and paired, so neither is spending or income.
+- **Card payments and transfers.** When both halves are in the ledger they are paired, and neither is spending or income.
 - **Loans.** What you borrowed for counts when you borrow. After that, only the interest in each payment does.
 
-Nothing is deleted. A row whose file has gone is hidden, so a correction you made to it survives.
+Imported rows are never deleted. A row whose file has gone is hidden, so a correction you made to it survives.
 
 <details>
 <summary><b>Four parsers, one sign</b></summary>
@@ -191,7 +191,7 @@ _MBNA_PERIOD = re.compile(r"StatementPeriod:\s*(\d{2})/(\d{2})/(\d{2})\s*to\s*(\
 | SWR | data on screen | one cache, so a corrected category refreshes everywhere it appears |
 | Motion | springs and sheets | animation can be interrupted, and reduced motion is respected |
 | Recharts | the monthly chart | axes, scales and tooltips without writing them |
-| Lucide, react-markdown | icons, the monthly report | |
+| Lucide, react-markdown | icons, the report and Ask answers | one icon family, and the report stays plain Markdown you can copy or download |
 
 The Sankey is not a library. [`Sankey.tsx`](web/components/Sankey.tsx) lays out the columns and bands itself, in plain SVG, and every node is a button you can reach from the keyboard.
 
@@ -319,7 +319,7 @@ If `python3` is not the environment with the packages, run `PYTHON=/path/to/pyth
 ## Decisions and limits
 
 - **Tested on synthetic files, not real statements.** They follow each layout as the parser expects it. Banks change their exports, so check your first import against the statement. The XLSX path was tested with the same tables saved as XLSX.
-- **A file that fails to parse is easy to miss.** The import summary counts it and the API names it, but the web app only shows its month as missing.
+- **A file that fails to parse is easy to miss.** The import summary counts it and the API names it, but the web app at most shows its month as missing.
 - **Rules before models.** On the sample, rules label 321 of 339 rows and the other 18 wait for a person. I picked the sample's merchants, so expect more rows in Review on real data.
 - **Bank sync was tested against a stand-in** ([tests/fake_plaid.py](tests/fake_plaid.py)), not Plaid's sandbox or a real bank. Ask was tested with a stand-in for Claude.
 - **Canadian dollars only.** Synced rows in another currency are counted and skipped. One account per statement source.
